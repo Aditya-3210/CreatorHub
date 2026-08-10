@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ form.title }} — Poll Results - CreatorHub{% endblock %}
+
+{% block body_attrs %}{% if form.theme and form.theme != 'default' %}data-ch-theme="{{ form.theme }}"{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-lg-8 col-md-10">
+
+        <!-- Header -->
+        <div class="text-center mb-5">
+            <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill fw-semibold mb-3">
+                <i class="bi bi-bar-chart-fill me-1"></i> Live Poll Results
+            </span>
+            <h2 class="fw-bold">{{ form.title }}</h2>
+            {% if form.description %}
+                <p class="text-muted">{{ form.description }}</p>
+            {% endif %}
+            <p class="text-muted small">
+                <i class="bi bi-people me-1"></i>
+                <strong>{{ total_responses }}</strong> total response{{ 's' if total_responses != 1 else '' }} so far
+            </p>
+        </div>
+
+        {% if results %}
+            {% for q in results %}
+            <div class="card shadow-sm border-0 mb-4 rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-semibold mb-1">
+                        <span class="badge bg-primary rounded-pill me-2">{{ loop.index }}</span>
+                        {{ q.label }}
+                    </h5>
+                    <p class="text-muted small mb-4">{{ q.total }} vote{{ 's' if q.total != 1 else '' }}</p>
+
+                    {% if q.type in ['multiple_choice', 'dropdown', 'checkboxes'] %}
+                        <!-- Bar chart for choice questions -->
+                        <canvas id="chart_{{ q.id }}" height="120"></canvas>
+                    {% elif q.type == 'rating' %}
+                        <!-- Horizontal bar for ratings -->
+                        <canvas id="chart_{{ q.id }}" height="100"></canvas>
+                    {% else %}
+                        <p class="text-muted fst-italic small">Text responses are not displayed in live results.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle me-2"></i> No results to display yet. Be the first to vote!
+            </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary px-4">
+                <i class="bi bi-house me-2"></i> Go to Home
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Colour palette for chart bars
+    const PALETTE = [
+        '#0d6efd','#6f42c1','#0dcaf0','#198754','#ffc107',
+        '#dc3545','#fd7e14','#20c997','#6610f2','#d63384'
+    ];
+
+    {% for q in results %}
+    {% if q.type in ['multiple_choice', 'dropdown', 'checkboxes', 'rating'] %}
+    (function() {
+        const labels = {{ q.labels | safe }};
+        const data   = {{ q.data   | safe }};
+        if (!labels.length) return;
+
+        const ctx = document.getElementById('chart_{{ q.id }}').getContext('2d');
+        new Chart(ctx, {
+            type: '{{ "horizontalBar" if q.type == "rating" else "bar" }}',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Votes',
+                    data: data,
+                    backgroundColor: labels.map((_, i) => PALETTE[i % PALETTE.length] + 'cc'),
+                    borderColor:     labels.map((_, i) => PALETTE[i % PALETTE.length]),
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: {{ "'y'" if q.type == "rating" else "'x'" }},
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.parsed.y ?? ctx.parsed.x} vote(s)`
+                        }
+                    }
+                },
+                scales: {
+                    y: { ticks: { precision: 0 }, beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                    x: { ticks: { precision: 0 }, grid: { display: false } }
+                }
+            }
+        });
+    })();
+    {% endif %}
+    {% endfor %}
+</script>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Analytics — {{ form.title }} - CreatorHub{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2 mb-0">
+            <i class="bi bi-bar-chart-line me-2 text-primary"></i>Analytics
+        </h1>
+        <p class="text-muted mb-0 small">{{ form.title }}</p>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0 gap-2">
+        <a href="{{ url_for('dashboard.export', form_id=form.id) }}" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-download me-1"></i> Export CSV
+        </a>
+        <a href="{{ url_for('dashboard.index') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Dashboard
+        </a>
+    </div>
+</div>
+
+<!-- ── Summary Cards ─────────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+                    <i class="bi bi-inbox-fill text-primary fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small">Total Responses</div>
+                    <div class="fs-2 fw-bold">{{ form.responses|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-success bg-opacity-10 p-3">
+                    <i class="bi bi-list-check text-success fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small">Questions</div>
+                    <div class="fs-2 fw-bold">{{ form.questions|length }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-warning bg-opacity-10 p-3">
+                    <i class="bi bi-calendar-check text-warning fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small">Status</div>
+                    <div class="fs-5 fw-bold text-capitalize">{{ form.status.value }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-md-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-info bg-opacity-10 p-3">
+                    <i class="bi bi-clock-history text-info fs-4"></i>
+                </div>
+                <div>
+                    <div class="text-muted small">Created</div>
+                    <div class="fs-6 fw-bold">{{ form.created_at.strftime('%b %d, %Y') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Response Timeline Chart ──────────────────────────────────────── -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+        <h5 class="card-title fw-semibold mb-3">
+            <i class="bi bi-graph-up me-2 text-primary"></i>Response Timeline (Last 14 Days)
+        </h5>
+        <canvas id="timelineChart" height="80"></canvas>
+    </div>
+</div>
+
+<!-- ── Per-Question Answer Distribution ─────────────────────────────── -->
+{% set q_stats = question_stats | from_json %}
+{% if q_stats %}
+<h5 class="fw-semibold mb-3"><i class="bi bi-pie-chart me-2 text-primary"></i>Question Breakdown</h5>
+<div class="row g-4">
+    {% for q in q_stats %}
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <h6 class="fw-semibold text-truncate" title="{{ q.label }}">
+                    {{ loop.index }}. {{ q.label }}
+                    <span class="badge bg-secondary ms-1 fw-normal">{{ q.type | replace('_', ' ') | title }}</span>
+                </h6>
+                <p class="text-muted small mb-3">{{ q.total_answers }} answer(s) received</p>
+
+                {% if q.distribution %}
+                    {% set total = q.total_answers %}
+                    {% for option, count in q.distribution.items() %}
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span>{{ option }}</span>
+                            <span class="fw-bold">{{ count }}
+                                <span class="text-muted fw-normal">({{ ((count / total) * 100)|round(1) if total > 0 else 0 }}%)</span>
+                            </span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary rounded-pill"
+                                 style="width: {{ ((count / total) * 100)|round(1) if total > 0 else 0 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted small fst-italic">No chart available for this question type — see exported CSV for text responses.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info mt-3">
+    <i class="bi bi-info-circle me-2"></i> No questions found on this form yet.
+</div>
+{% endif %}
+
+{% if not form.responses %}
+<div class="alert alert-secondary mt-4">
+    <i class="bi bi-inbox me-2"></i> No responses collected yet. Share your form to start receiving data.
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // ── Add a Jinja2-to-JS JSON filter ────────────────────────────────────────
+    // Timeline chart from real DB data
+    const timelineLabels = {{ timeline_labels | safe }};
+    const timelineData   = {{ timeline_data | safe }};
+
+    const ctx = document.getElementById('timelineChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: timelineLabels,
+            datasets: [{
+                label: 'Submissions',
+                data: timelineData,
+                borderColor: 'rgba(13, 110, 253, 1)',
+                backgroundColor: 'rgba(13, 110, 253, 0.08)',
+                borderWidth: 2.5,
+                pointBackgroundColor: 'rgba(13, 110, 253, 1)',
+                pointRadius: 4,
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: { mode: 'index', intersect: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 },
+                    grid: { color: 'rgba(0,0,0,0.05)' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Dashboard</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <div class="btn-group me-2">
+            <a href="{{ url_for('dashboard.create', form_type='standard') }}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Create Form
+            </a>
+            <a href="{{ url_for('dashboard.create', form_type='poll') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-bar-chart me-1"></i> Create Poll
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card-forms mb-3 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-file-earmark-text me-1"></i> Total Forms</h5>
+                <p class="card-text fs-2 fw-bold mb-0">{{ forms|length }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card-polls mb-3 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-bar-chart me-1"></i> Total Polls</h5>
+                <p class="card-text fs-2 fw-bold mb-0">{{ polls|length }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card-active-forms mb-3 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-check-circle me-1"></i> Active Forms</h5>
+                <p class="card-text fs-2 fw-bold mb-0">{{ forms | selectattr('status.value', 'equalto', 'active') | list | length }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card-active-polls mb-3 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-lightning-charge me-1"></i> Active Polls</h5>
+                <p class="card-text fs-2 fw-bold mb-0">{{ polls | selectattr('status.value', 'equalto', 'active') | list | length }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ─── Macro: action buttons row ──────────────────────────────────────────── -->
+{% macro action_buttons(item) %}
+<div class="d-flex flex-wrap gap-1">
+    <a href="{{ url_for('dashboard.edit', form_id=item.id) }}"
+       class="btn btn-sm btn-outline-primary" title="Edit">
+        <i class="bi bi-pencil"></i> Edit
+    </a>
+    <a href="{{ url_for('dashboard.analytics', form_id=item.id) }}"
+       class="btn btn-sm btn-outline-info" title="Analytics">
+        <i class="bi bi-bar-chart"></i> Analytics
+    </a>
+    {% if item.status.value == 'active' %}
+    <a href="{{ url_for('public.view_form', form_id=item.id) }}" target="_blank"
+       class="btn btn-sm btn-outline-success" title="Share">
+        <i class="bi bi-box-arrow-up-right"></i> Share
+    </a>
+    <a href="{{ url_for('dashboard.generate_qr', form_id=item.id) }}" target="_blank"
+       class="btn btn-sm btn-outline-secondary" title="QR Code">
+        <i class="bi bi-qr-code"></i> QR
+    </a>
+    {% endif %}
+    <!-- Duplicate -->
+    <button class="btn btn-sm btn-outline-dark" title="Duplicate"
+            onclick="actionRequest('{{ url_for('dashboard.duplicate_form', form_id=item.id) }}', 'duplicate', '{{ item.title | e }}')">
+        <i class="bi bi-copy"></i> Duplicate
+    </button>
+    <!-- Archive / Restore -->
+    {% if item.status.value == 'archived' %}
+    <button class="btn btn-sm btn-outline-warning" title="Restore"
+            onclick="actionRequest('{{ url_for('dashboard.archive_form', form_id=item.id) }}', 'restore', '{{ item.title | e }}')">
+        <i class="bi bi-arrow-counterclockwise"></i> Restore
+    </button>
+    {% else %}
+    <button class="btn btn-sm btn-outline-warning" title="Archive"
+            onclick="actionRequest('{{ url_for('dashboard.archive_form', form_id=item.id) }}', 'archive', '{{ item.title | e }}')">
+        <i class="bi bi-archive"></i> Archive
+    </button>
+    {% endif %}
+    <!-- Delete -->
+    <button class="btn btn-sm btn-outline-danger" title="Delete"
+            onclick="confirmDelete('{{ url_for('dashboard.delete_form', form_id=item.id) }}', '{{ item.title | e }}')">
+        <i class="bi bi-trash"></i> Delete
+    </button>
+</div>
+{% endmacro %}
+
+<!-- ─── Forms Table ─────────────────────────────────────────────────────────── -->
+<h3>Your Forms</h3>
+<div class="table-responsive">
+    <table class="table table-hover align-middle shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Title</th>
+                <th>Responses</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for form in forms %}
+            <tr>
+                <td class="fw-semibold">{{ form.title }}</td>
+                <td>
+                    <span class="badge bg-secondary rounded-pill">{{ form.responses|length }}</span>
+                </td>
+                <td>
+                    <span class="badge
+                        {% if form.status.value == 'active' %}bg-success
+                        {% elif form.status.value == 'archived' %}bg-secondary
+                        {% elif form.status.value == 'closed' %}bg-danger
+                        {% else %}bg-warning text-dark{% endif %}">
+                        {{ form.status.value | title }}
+                    </span>
+                </td>
+                <td class="text-muted small">{{ form.created_at.strftime('%b %d, %Y') }}</td>
+                <td>{{ action_buttons(form) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                    No forms created yet.
+                    <a href="{{ url_for('dashboard.create', form_type='standard') }}">Create your first form</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ─── Polls Table ─────────────────────────────────────────────────────────── -->
+<h3 class="mt-5">Your Polls</h3>
+<div class="table-responsive">
+    <table class="table table-hover align-middle shadow-sm">
+        <thead class="table-dark">
+            <tr>
+                <th>Title</th>
+                <th>Votes</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for poll in polls %}
+            <tr>
+                <td class="fw-semibold">{{ poll.title }}</td>
+                <td>
+                    <span class="badge bg-secondary rounded-pill">{{ poll.responses|length }}</span>
+                </td>
+                <td>
+                    <span class="badge
+                        {% if poll.status.value == 'active' %}bg-success
+                        {% elif poll.status.value == 'archived' %}bg-secondary
+                        {% elif poll.status.value == 'closed' %}bg-danger
+                        {% else %}bg-warning text-dark{% endif %}">
+                        {{ poll.status.value | title }}
+                    </span>
+                </td>
+                <td class="text-muted small">{{ poll.created_at.strftime('%b %d, %Y') }}</td>
+                <td>{{ action_buttons(poll) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                    <i class="bi bi-bar-chart fs-3 d-block mb-2"></i>
+                    No polls created yet.
+                    <a href="{{ url_for('dashboard.create', form_type='poll') }}">Create your first poll</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- ─── Delete Confirmation Modal ──────────────────────────────────────────── -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-danger" id="deleteModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> Confirm Delete
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to permanently delete <strong id="deleteItemName"></strong>?</p>
+                <p class="text-muted small">This will also delete all responses and cannot be undone.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+                    <i class="bi bi-trash me-1"></i> Yes, Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let _deleteUrl = null;
+
+function confirmDelete(url, name) {
+    _deleteUrl = url;
+    document.getElementById('deleteItemName').textContent = '"' + name + '"';
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+}
+
+document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+    if (!_deleteUrl) return;
+    fetch(_deleteUrl, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) { window.location.reload(); }
+            else { alert('Error: ' + (data.error || 'Unknown error')); }
+        });
+});
+
+function actionRequest(url, action, name) {
+    const messages = {
+        duplicate: `Duplicate "${name}"?`,
+        archive:   `Archive "${name}"? It will become inaccessible to respondents.`,
+        restore:   `Restore "${name}" to Draft?`
+    };
+    if (!confirm(messages[action] || 'Confirm action?')) return;
+
+    fetch(url, { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) { window.location.reload(); }
+            else { alert('Error: ' + (data.error || 'Unknown error')); }
+        });
+}
+</script>
+{% endblock %}

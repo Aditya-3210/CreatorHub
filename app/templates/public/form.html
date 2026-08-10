@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form.title }} - CreatorHub{% endblock %}
+
+{% block body_attrs %}{% if form.theme and form.theme != 'default' %}data-ch-theme="{{ form.theme }}"{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-md-10">
+
+        <!-- Form Header Card -->
+        <div class="card shadow-sm border-top border-primary border-5 mb-4">
+            <div class="card-body p-4">
+                <h2 class="card-title mb-1">{{ form.title }}</h2>
+                {% if form.description %}
+                    <p class="card-text text-muted mt-2">{{ form.description }}</p>
+                {% endif %}
+                <hr class="my-3">
+                {% if form.deadline %}
+                <p class="text-warning small mb-1">
+                    <i class="bi bi-clock me-1"></i>
+                    Closes on {{ form.deadline.strftime('%B %d, %Y at %I:%M %p') }}
+                </p>
+                {% endif %}
+                {% if not current_user.is_authenticated %}
+                    <p class="text-muted small mb-0"><i class="bi bi-person me-1"></i> Your submission will be recorded anonymously.</p>
+                {% else %}
+                    <p class="text-muted small mb-0"><i class="bi bi-person-check me-1"></i> Submitting as <strong>{{ current_user.email }}</strong>.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Questions Form -->
+        <form method="POST" action="" id="public-form">
+            {% set ordered_questions = form.questions | sort(attribute='order_index') %}
+            {% for question in ordered_questions %}
+            <div class="card shadow-sm mb-3">
+                <div class="card-body p-4">
+                    <label class="form-label fw-bold fs-6">
+                        {{ loop.index }}. {{ question.label }}
+                        {% if question.is_required %}<span class="text-danger ms-1">*</span>{% endif %}
+                    </label>
+
+                    {% if question.description %}
+                        <p class="text-muted small mb-2">{{ question.description }}</p>
+                    {% endif %}
+
+                    {% if question.type == 'short_text' %}
+                        <input type="text" class="form-control" name="{{ question.id }}"
+                            {% if question.is_required %}required{% endif %}>
+
+                    {% elif question.type == 'paragraph' %}
+                        <textarea class="form-control" name="{{ question.id }}" rows="4"
+                            {% if question.is_required %}required{% endif %}></textarea>
+
+                    {% elif question.type == 'email' %}
+                        <input type="email" class="form-control" name="{{ question.id }}"
+                            placeholder="your@email.com"
+                            {% if question.is_required %}required{% endif %}>
+
+                    {% elif question.type == 'phone' %}
+                        <input type="tel" class="form-control" name="{{ question.id }}"
+                            placeholder="+91 98765 43210"
+                            {% if question.is_required %}required{% endif %}>
+
+                    {% elif question.type == 'date' %}
+                        <input type="date" class="form-control" name="{{ question.id }}"
+                            {% if question.is_required %}required{% endif %}>
+
+                    {% elif question.type == 'rating' %}
+                        <!-- Star Rating input -->
+                        <div class="star-rating d-flex gap-2 fs-2" data-name="{{ question.id }}" id="stars_{{ question.id }}">
+                            {% for i in range(1, 6) %}
+                            <span class="star text-secondary" data-value="{{ i }}" style="cursor:pointer; transition: color 0.15s;">&#9733;</span>
+                            {% endfor %}
+                        </div>
+                        <input type="hidden" name="{{ question.id }}" id="rating_val_{{ question.id }}"
+                            {% if question.is_required %}required{% endif %}>
+                        <div class="form-text mt-1">Click a star to rate</div>
+
+                    {% elif question.type == 'multiple_choice' %}
+                        {% set ordered_opts = question.options | sort(attribute='order_index') %}
+                        {% for option in ordered_opts %}
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="radio"
+                                name="{{ question.id }}"
+                                id="opt_{{ option.id }}"
+                                value="{{ option.value }}"
+                                {% if question.is_required %}required{% endif %}>
+                            <label class="form-check-label" for="opt_{{ option.id }}">{{ option.value }}</label>
+                        </div>
+                        {% else %}
+                        <p class="text-muted small">No options configured.</p>
+                        {% endfor %}
+
+                    {% elif question.type == 'checkboxes' %}
+                        {% set ordered_opts = question.options | sort(attribute='order_index') %}
+                        {% for option in ordered_opts %}
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox"
+                                name="{{ question.id }}"
+                                id="chk_{{ option.id }}"
+                                value="{{ option.value }}">
+                            <label class="form-check-label" for="chk_{{ option.id }}">{{ option.value }}</label>
+                        </div>
+                        {% else %}
+                        <p class="text-muted small">No options configured.</p>
+                        {% endfor %}
+
+                    {% elif question.type == 'dropdown' %}
+                        {% set ordered_opts = question.options | sort(attribute='order_index') %}
+                        <select class="form-select" name="{{ question.id }}"
+                            {% if question.is_required %}required{% endif %}>
+                            <option value="" disabled selected>-- Select an option --</option>
+                            {% for option in ordered_opts %}
+                            <option value="{{ option.value }}">{{ option.value }}</option>
+                            {% endfor %}
+                        </select>
+
+                    {% else %}
+                        <input type="text" class="form-control" name="{{ question.id }}"
+                            {% if question.is_required %}required{% endif %}>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-1"></i> This form currently has no questions.
+            </div>
+            {% endfor %}
+
+            <div class="d-grid gap-2 mb-5">
+                <button type="submit" class="btn btn-primary btn-lg"
+                    id="submit-btn"
+                    {% if not form.questions %} disabled{% endif %}>
+                    <i class="bi bi-send me-1"></i> Submit
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ── Star Rating Interaction ────────────────────────────────────────────────
+    document.querySelectorAll('.star-rating').forEach(container => {
+        const stars    = container.querySelectorAll('.star');
+        const name     = container.dataset.name;
+        const input    = document.getElementById('rating_val_' + name);
+        let selected   = 0;
+
+        stars.forEach((star, idx) => {
+            star.addEventListener('mouseenter', () => highlight(idx + 1));
+            star.addEventListener('mouseleave', () => highlight(selected));
+            star.addEventListener('click', () => {
+                selected = idx + 1;
+                input.value = selected;
+                highlight(selected);
+            });
+        });
+
+        function highlight(n) {
+            stars.forEach((s, i) => {
+                s.classList.toggle('text-warning', i < n);
+                s.classList.toggle('text-secondary', i >= n);
+            });
+        }
+    });
+
+    // ── Prevent double-submission ─────────────────────────────────────────────
+    document.getElementById('public-form').addEventListener('submit', function() {
+        const btn = document.getElementById('submit-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Submitting...';
+    });
+</script>
+{% endblock %}

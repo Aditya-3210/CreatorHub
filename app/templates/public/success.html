@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center py-5">
+        <h1 class="display-4 text-success"><i class="bi bi-check-circle-fill"></i></h1>
+        <h2>Thank You!</h2>
+        <p class="fs-4 mt-3">Your response to <strong>{{ form.title }}</strong> has been successfully recorded.</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary mt-4">Return Home</a>
+    </div>
+</div>
+{% endblock %}

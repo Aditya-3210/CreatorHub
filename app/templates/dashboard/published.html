@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Form Published - CreatorHub{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-lg-10 text-center">
+        <div class="mb-4">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+        </div>
+        <h2 class="mt-2 fw-bold text-dark">Successfully Published!</h2>
+        <p class="text-muted fs-5">Your {{ form.form_type.value }} "<strong>{{ form.title }}</strong>" is now live and ready to receive responses.</p>
+        
+        <div class="card shadow-lg border-0 mt-5 text-start rounded-4 overflow-hidden">
+            <div class="card-body p-5">
+                <div class="row g-5 align-items-center">
+                    
+                    <!-- Share Link Section -->
+                    <div class="col-md-7 border-end-md">
+                        <div class="pe-md-4">
+                            <h4 class="fw-bold mb-2"><i class="bi bi-link-45deg text-primary me-2"></i> Share Link</h4>
+                            <p class="text-muted small mb-4">Anyone with this link can access and submit your {{ form.form_type.value }}. Share it via email, social media, or messages.</p>
+                            
+                            <div class="input-group mb-4 shadow-sm rounded">
+                                <input type="text" class="form-control form-control-lg bg-light text-muted" id="shareLink" value="{{ url_for('public.view_form', form_id=form.id, _external=True) }}" readonly>
+                                <button class="btn btn-primary px-4 fw-bold" type="button" onclick="copyLink(this, 'shareLink')">
+                                    <i class="bi bi-clipboard me-1"></i> Copy Link
+                                </button>
+                            </div>
+                            
+                            <div class="d-flex gap-3">
+                                <a href="{{ url_for('public.view_form', form_id=form.id) }}" target="_blank" class="btn btn-outline-dark px-4 flex-grow-1">
+                                    <i class="bi bi-box-arrow-up-right me-2"></i> Open Form in New Tab
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- QR Code Section -->
+                    <div class="col-md-5 text-center">
+                        <div class="ps-md-4">
+                            <h4 class="fw-bold mb-2"><i class="bi bi-qr-code-scan text-primary me-2"></i> QR Code</h4>
+                            <p class="text-muted small mb-4">Perfect for presentations or posters.</p>
+                            
+                            <div class="d-inline-block bg-white p-3 border rounded-4 shadow-sm mb-4">
+                                <img src="{{ url_for('dashboard.generate_qr', form_id=form.id) }}" alt="QR Code" class="img-fluid" style="width: 180px; height: 180px;">
+                            </div>
+                            
+                            <a href="{{ url_for('dashboard.generate_qr', form_id=form.id) }}" download="qr_code_{{ form.id }}.png" class="btn btn-primary w-100 fw-bold">
+                                <i class="bi bi-download me-2"></i> Download QR Image
+                            </a>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-5">
+            <a href="{{ url_for('dashboard.index') }}" class="btn btn-light border shadow-sm px-4 py-2 fw-bold text-secondary">
+                <i class="bi bi-arrow-left me-2"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media (min-width: 768px) {
+        .border-end-md {
+            border-right: 1px solid #dee2e6;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function copyLink(btn, inputId) {
+        const linkInput = document.getElementById(inputId);
+        linkInput.select();
+        linkInput.setSelectionRange(0, 99999); /* For mobile devices */
+        
+        navigator.clipboard.writeText(linkInput.value).then(() => {
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Copied!';
+            btn.classList.replace('btn-primary', 'btn-success');
+            
+            setTimeout(() => {
+                btn.innerHTML = originalHtml;
+                btn.classList.replace('btn-success', 'btn-primary');
+            }, 2000);
+        });
+    }
+</script>
+{% endblock %}

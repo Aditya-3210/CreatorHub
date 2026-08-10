@@ -1,0 +1,12 @@
+Flask
+Flask-SQLAlchemy
+Flask-Migrate
+Flask-Login
+Flask-WTF
+Werkzeug
+PyMySQL
+qrcode
+Pillow
+pandas
+python-dotenv
+email_validator

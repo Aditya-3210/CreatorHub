@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">{{ title }}</h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <button type="button" class="btn btn-sm btn-outline-success me-2" id="save-btn">
+            <i class="bi bi-floppy"></i> Save Draft
+        </button>
+        <button type="button" class="btn btn-sm btn-primary" id="publish-btn">
+            <i class="bi bi-send"></i> Publish
+        </button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8" id="builder-preview-col" {% if form_data and form_data.theme and form_data.theme != 'default' %}data-ch-theme="{{ form_data.theme }}"{% endif %}>
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="formTitle" class="form-label fw-bold">Title</label>
+                    <input type="text" class="form-control form-control-lg" id="formTitle"
+                        placeholder="{{ 'Poll Title' if form_type == 'poll' else 'Form Title' }}"
+                        value="{{ form_data.title if form_data else '' }}">
+                </div>
+                <div class="mb-3">
+                    <label for="formDescription" class="form-label text-muted">Description</label>
+                    <textarea class="form-control" id="formDescription" rows="2"
+                        placeholder="Provide a brief description...">{{ form_data.description if form_data else '' }}</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div id="questions-container">
+            <!-- Dynamic questions rendered by JS -->
+            <div class="text-center text-muted py-5" id="empty-state">
+                <i class="bi bi-question-circle fs-1 d-block mb-2"></i>
+                No questions added yet. Click "Add Question" below to start.
+            </div>
+        </div>
+
+        <div class="text-center mt-4 mb-5">
+            <button class="btn btn-outline-primary" id="add-question-btn">
+                <i class="bi bi-plus-circle"></i> Add Question
+            </button>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm sticky-top" style="top: 80px;">
+            <div class="card-header bg-light fw-bold"><i class="bi bi-gear"></i> Settings</div>
+            <div class="card-body">
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="requireLogin"
+                        {% if form_data and form_data.require_login %}checked{% endif %}>
+                    <label class="form-check-label" for="requireLogin">Require Login to Submit</label>
+                </div>
+                {% if form_type == 'poll' %}
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="showResults"
+                        {% if not form_data or form_data.show_live_results %}checked{% endif %}>
+                    <label class="form-check-label" for="showResults">Show Live Results After Vote</label>
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <label class="form-label">Theme</label>
+                    <select class="form-select" id="formTheme">
+                        <option value="default" {% if not form_data or form_data.theme == 'default' %}selected{% endif %}>System Default</option>
+                        <option value="midnight" {% if form_data and form_data.theme == 'midnight' %}selected{% endif %}>Midnight Tech</option>
+                        <option value="forest" {% if form_data and form_data.theme == 'forest' %}selected{% endif %}>Forest Earth</option>
+                        <option value="ocean" {% if form_data and form_data.theme == 'ocean' %}selected{% endif %}>Ocean Breeze</option>
+                        <option value="aurora" {% if form_data and form_data.theme == 'aurora' %}selected{% endif %}>Aurora Gradients</option>
+                        <option value="glass" {% if form_data and form_data.theme == 'glass' %}selected{% endif %}>Modern Glass</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Deadline (Optional)</label>
+                    <input type="datetime-local" class="form-control" id="formDeadline"
+                        value="{{ form_data.deadline.strftime('%Y-%m-%dT%H:%M') if form_data and form_data.deadline else '' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password Protection (Optional)</label>
+                    <input type="password" class="form-control" id="formPassword"
+                        placeholder="Leave blank for public access"
+                        value="{{ form_data.access_password_hash if form_data and form_data.access_password_hash else '' }}"
+                        autocomplete="new-password">
+                    <div class="form-text">Respondents will be asked for this password before accessing the form.</div>
+                </div>
+                </div>
+                {% if form_data and form_data.status.value == 'active' %}
+                <hr>
+                <div class="mb-2">
+                    <label class="form-label fw-bold text-success">Shareable Link</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-sm" id="shareLink"
+                            value="{{ url_for('public.view_form', form_id=form_data.id, _external=True) }}" readonly>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="copyLink()">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                </div>
+                <a href="{{ url_for('dashboard.generate_qr', form_id=form_data.id) }}" target="_blank"
+                    class="btn btn-sm btn-outline-dark w-100 mt-1">
+                    <i class="bi bi-qr-code"></i> View QR Code
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ─── Existing questions data passed from server ───────────────────────────────
+const existingQuestions = [
+    {% if form_data and form_data.questions %}
+        {% for q in form_data.questions | sort(attribute='order_index') %}
+        {
+            label: {{ q.label | tojson }},
+            type: {{ q.type | tojson }},
+            is_required: {{ 'true' if q.is_required else 'false' }},
+            options: [{% for o in q.options | sort(attribute='order_index') %}{{ o.value | tojson }}{% if not loop.last %}, {% endif %}{% endfor %}]
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    {% endif %}
+];
+
+// ─── Build a question card DOM element ────────────────────────────────────────
+function buildQuestionCard(data) {
+    const qCard = document.createElement('div');
+    qCard.className = 'card shadow-sm mb-3 border-primary border-start border-4 question-block';
+
+    const typeOptions = [
+        { value: 'short_text',      label: 'Short Text' },
+        { value: 'paragraph',       label: 'Paragraph' },
+        { value: 'multiple_choice', label: 'Multiple Choice' },
+        { value: 'checkboxes',      label: 'Checkboxes' },
+        { value: 'dropdown',        label: 'Dropdown' },
+        { value: 'rating',          label: 'Star Rating (1–5)' },
+        { value: 'date',            label: 'Date Picker' },
+        { value: 'email',           label: 'Email Address' },
+        { value: 'phone',           label: 'Phone Number' },
+    ];
+
+    const typeSelectHTML = typeOptions.map(t =>
+        `<option value="${t.value}" ${data && data.type === t.value ? 'selected' : ''}>${t.label}</option>`
+    ).join('');
+
+    const optionsValue = data && data.options ? data.options.join('\n') : '';
+    const showOptions  = data && ['multiple_choice','checkboxes','dropdown'].includes(data.type);
+    const showRating   = data && data.type === 'rating';
+
+    qCard.innerHTML = `
+        <div class="card-body">
+            <div class="row align-items-center mb-3">
+                <div class="col-md-8">
+                    <input type="text" class="form-control fw-bold border-0 border-bottom q-label"
+                        placeholder="Question Text" value="${data ? data.label.replace(/"/g, '&quot;') : 'Untitled Question'}">
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select q-type">${typeSelectHTML}</select>
+                </div>
+            </div>
+            <div class="options-container mb-3" style="display: ${showOptions ? 'block' : 'none'};">
+                <label class="form-label text-muted small">Options <span class="text-danger">*</span> one per line</label>
+                <textarea class="form-control q-options" rows="3" placeholder="Option 1&#10;Option 2&#10;Option 3">${optionsValue}</textarea>
+            </div>
+            <div class="rating-preview mb-3" style="display: ${showRating ? 'block' : 'none'};">
+                <label class="form-label text-muted small">Preview</label>
+                <div class="d-flex gap-2">
+                    ${[1,2,3,4,5].map(n => `<span class="fs-4 text-warning" style="cursor:pointer;">&#9733;</span>`).join('')}
+                </div>
+                <small class="text-muted">Respondents will pick 1–5 stars</small>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="form-check form-switch">
+                    <input class="form-check-input q-req" type="checkbox" ${data && data.is_required ? 'checked' : ''}>
+                    <label class="form-check-label">Required</label>
+                </div>
+                <button class="btn btn-sm btn-outline-danger" onclick="this.closest('.question-block').remove(); checkEmpty();">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+            </div>
+        </div>`;
+
+    // Show / hide options/rating UI when type changes
+    qCard.querySelector('.q-type').addEventListener('change', function () {
+        const show   = ['multiple_choice', 'checkboxes', 'dropdown'].includes(this.value);
+        const rating = this.value === 'rating';
+        qCard.querySelector('.options-container').style.display = show   ? 'block' : 'none';
+        qCard.querySelector('.rating-preview').style.display    = rating ? 'block' : 'none';
+    });
+
+    return qCard;
+}
+
+// ─── Empty state helper ───────────────────────────────────────────────────────
+function checkEmpty() {
+    const container = document.getElementById('questions-container');
+    const empty     = document.getElementById('empty-state');
+    const hasCards  = container.querySelectorAll('.question-block').length > 0;
+    empty.style.display = hasCards ? 'none' : 'block';
+}
+
+// ─── Pre-load existing questions when editing ─────────────────────────────────
+if (existingQuestions.length > 0) {
+    const container = document.getElementById('questions-container');
+    document.getElementById('empty-state').style.display = 'none';
+    existingQuestions.forEach(q => container.appendChild(buildQuestionCard(q)));
+}
+
+// ─── Add Question button ──────────────────────────────────────────────────────
+document.getElementById('add-question-btn').addEventListener('click', function () {
+    const container = document.getElementById('questions-container');
+    document.getElementById('empty-state').style.display = 'none';
+    container.appendChild(buildQuestionCard(null));
+});
+
+// ─── Copy shareable link ──────────────────────────────────────────────────────
+function copyLink() {
+    const link = document.getElementById('shareLink');
+    navigator.clipboard.writeText(link.value).then(() => {
+        alert('Link copied to clipboard!');
+    });
+}
+
+// ─── Save / Publish ───────────────────────────────────────────────────────────
+function saveForm(status) {
+    const titleVal = document.getElementById('formTitle').value.trim();
+    if (!titleVal) {
+        alert('Please enter a title before saving.');
+        return;
+    }
+
+    const payload = {
+        form_id:         {{ form_data.id if form_data else 'null' }},
+        form_type:       '{{ form_type }}',
+        status:          status,
+        title:           titleVal,
+        description:     document.getElementById('formDescription').value,
+        require_login:   document.getElementById('requireLogin').checked,
+        theme:           document.getElementById('formTheme').value,
+        deadline:        document.getElementById('formDeadline').value || null,
+        access_password: document.getElementById('formPassword').value || '',
+        questions:       []
+    };
+
+    {% if form_type == 'poll' %}
+    payload.show_live_results = document.getElementById('showResults').checked;
+    {% endif %}
+
+    document.querySelectorAll('.question-block').forEach(block => {
+        const type = block.querySelector('.q-type').value;
+        const qData = {
+            label:       block.querySelector('.q-label').value || 'Untitled Question',
+            type:        type,
+            is_required: block.querySelector('.q-req').checked
+        };
+        if (['multiple_choice', 'checkboxes', 'dropdown'].includes(type)) {
+            const raw = block.querySelector('.q-options').value;
+            qData.options = raw.split('\n').map(o => o.trim()).filter(o => o);
+        }
+        payload.questions.push(qData);
+    });
+
+    // Button loading state
+    const btn = status === 'active'
+        ? document.getElementById('publish-btn')
+        : document.getElementById('save-btn');
+    const origHTML = btn.innerHTML;
+    btn.disabled   = true;
+    btn.innerHTML  = `<span class="spinner-border spinner-border-sm" role="status"></span> ${status === 'active' ? 'Publishing...' : 'Saving...'}`;
+
+    fetch('{{ url_for("dashboard.save_form") }}', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (status === 'active') {
+                window.location.href = '{{ url_for("dashboard.success", form_id=0) }}'.replace('0', data.form_id);
+            } else {
+                window.location.href = '{{ url_for("dashboard.index") }}';
+            }
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error'));
+            btn.disabled  = false;
+            btn.innerHTML = origHTML;
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert('A network error occurred. Please try again.');
+        btn.disabled  = false;
+        btn.innerHTML = origHTML;
+    });
+}
+
+document.getElementById('publish-btn').addEventListener('click', () => saveForm('active'));
+document.getElementById('save-btn').addEventListener('click',   () => saveForm('draft'));
+
+// Theme Live Preview
+document.getElementById('formTheme').addEventListener('change', function(e) {
+    const previewCol = document.getElementById('builder-preview-col');
+    if (e.target.value === 'default') {
+        previewCol.removeAttribute('data-ch-theme');
+    } else {
+        previewCol.setAttribute('data-ch-theme', e.target.value);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1147 @@
+/* =============================================================================
+   CreatorHub — Centralized Theme System
+   -----------------------------------------------------------------------------
+   All colours are defined as CSS custom properties on :root (light) and
+   [data-bs-theme="dark"] (dark).  Every component references these variables,
+   so adding a new page automatically inherits both themes for free.
+   No hardcoded colour values appear below the :root block.
+   ============================================================================= */
+
+/* ── 1. THEME TOKENS ─────────────────────────────────────────────────────────
+   Light mode defaults (matches Bootstrap 5 defaults so no visual change for
+   users who never switch themes).
+*/
+:root,
+[data-bs-theme="light"] {
+    /* Page chrome */
+    --ch-body-bg:           #f0f2f5;
+    --ch-body-color:        #212529;
+    --ch-body-secondary:    #6c757d;
+
+    /* Surfaces */
+    --ch-card-bg:           #ffffff;
+    --ch-card-border:       rgba(0, 0, 0, 0.08);
+    --ch-card-shadow:       0 2px 12px rgba(0, 0, 0, 0.08);
+    --ch-card-shadow-hover: 0 6px 24px rgba(0, 0, 0, 0.13);
+
+    /* Tables */
+    --ch-table-bg:          #ffffff;
+    --ch-table-stripe:      #f8f9fa;
+    --ch-table-border:      #dee2e6;
+    --ch-table-hover:       rgba(13, 110, 253, 0.05);
+    --ch-thead-bg:          #212529;
+    --ch-thead-color:       #ffffff;
+
+    /* Inputs / Forms */
+    --ch-input-bg:          #ffffff;
+    --ch-input-color:       #212529;
+    --ch-input-border:      #ced4da;
+    --ch-input-focus-bg:    #ffffff;
+    --ch-input-placeholder: #adb5bd;
+
+    /* Nav */
+    --ch-nav-bg:            #0d6efd;     /* Bootstrap primary */
+
+    /* Borders & dividers */
+    --ch-border:            #dee2e6;
+    --ch-border-subtle:     rgba(0, 0, 0, 0.06);
+
+    /* Code / pre */
+    --ch-pre-bg:            #f8f9fa;
+
+    /* Stat cards — light variants */
+    --ch-stat-forms-bg:        #0d6efd;
+    --ch-stat-forms-color:     #ffffff;
+    --ch-stat-polls-bg:        #198754;
+    --ch-stat-polls-color:     #ffffff;
+    --ch-stat-active-forms-bg: #0dcaf0;
+    --ch-stat-active-forms-color: #ffffff;
+    --ch-stat-active-polls-bg: #E6A700;
+    --ch-stat-active-polls-color: #ffffff;
+
+    /* Misc */
+    --ch-border-radius:     0.625rem;   /* 10px */
+    --ch-transition:        0.2s ease;
+}
+
+/* ── Dark Mode Overrides ──────────────────────────────────────────────────── */
+[data-bs-theme="dark"] {
+    /* Page chrome */
+    --ch-body-bg:           #0f1117;
+    --ch-body-color:        #e2e8f0;
+    --ch-body-secondary:    #94a3b8;
+
+    /* Surfaces */
+    --ch-card-bg:           #1e2432;
+    --ch-card-border:       rgba(255, 255, 255, 0.07);
+    --ch-card-shadow:       0 2px 12px rgba(0, 0, 0, 0.4);
+    --ch-card-shadow-hover: 0 6px 24px rgba(0, 0, 0, 0.55);
+
+    /* Tables */
+    --ch-table-bg:          #1e2432;
+    --ch-table-stripe:      #252d3d;
+    --ch-table-border:      rgba(255, 255, 255, 0.08);
+    --ch-table-hover:       rgba(99, 179, 237, 0.07);
+    --ch-thead-bg:          #141824;
+    --ch-thead-color:       #e2e8f0;
+
+    /* Inputs / Forms */
+    --ch-input-bg:          #252d3d;
+    --ch-input-color:       #e2e8f0;
+    --ch-input-border:      rgba(255, 255, 255, 0.15);
+    --ch-input-focus-bg:    #2d3748;
+    --ch-input-placeholder: #64748b;
+
+    /* Nav */
+    --ch-nav-bg:            #141824;
+
+    /* Borders & dividers */
+    --ch-border:            rgba(255, 255, 255, 0.1);
+    --ch-border-subtle:     rgba(255, 255, 255, 0.05);
+
+    /* Code / pre */
+    --ch-pre-bg:            #141824;
+
+    /* Stat cards — dark variants (muted, premium feel) */
+    --ch-stat-forms-bg:        #1a3a6b;
+    --ch-stat-forms-color:     #93c5fd;
+    --ch-stat-polls-bg:        #14532d;
+    --ch-stat-polls-color:     #86efac;
+    --ch-stat-active-forms-bg: #164e63;
+    --ch-stat-active-forms-color: #67e8f9;
+    --ch-stat-active-polls-bg: #713f12;
+    --ch-stat-active-polls-color: #fde68a;
+}
+
+/* ── CREATORHUB THEME ENGINE ──────────────────────────────────────────────── */
+
+/* 1. Midnight Tech */
+[data-ch-theme="midnight"] {
+    --ch-body-bg:           #0a0f1c;
+    --ch-body-color:        #e2e8f0;
+    --ch-body-secondary:    #94a3b8;
+    --ch-card-bg:           #131c31;
+    --ch-card-border:       rgba(6, 182, 212, 0.15);
+    --ch-card-shadow:       0 8px 32px rgba(0, 255, 255, 0.05);
+    --ch-nav-bg:            #0a0f1c;
+    --bs-primary:           #06b6d4;
+    --ch-accent:            #06b6d4;
+    --ch-input-bg:          #1e293b;
+    --ch-input-border:      rgba(6, 182, 212, 0.3);
+    --ch-input-color:       #ffffff;
+    --ch-border:            rgba(6, 182, 212, 0.15);
+}
+
+/* 2. Forest */
+[data-ch-theme="forest"] {
+    --ch-body-bg:           #f4f5f0;
+    --ch-body-color:        #2d372c;
+    --ch-body-secondary:    #5c6b5b;
+    --ch-card-bg:           #ffffff;
+    --ch-card-border:       rgba(45, 55, 44, 0.08);
+    --ch-card-shadow:       0 4px 16px rgba(45, 55, 44, 0.04);
+    --ch-nav-bg:            #2d372c;
+    --bs-primary:           #2a5a3b;
+    --ch-accent:            #2a5a3b;
+    --ch-input-bg:          #ffffff;
+    --ch-input-border:      #d1d5d1;
+    --ch-input-color:       #2d372c;
+    --ch-border:            #e2e5e2;
+}
+
+/* 3. Ocean Breeze */
+[data-ch-theme="ocean"] {
+    --ch-body-bg:           linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    --ch-body-color:        #0c4a6e;
+    --ch-body-secondary:    #0369a1;
+    --ch-card-bg:           rgba(255, 255, 255, 0.9);
+    --ch-card-border:       rgba(255, 255, 255, 0.5);
+    --ch-card-shadow:       0 8px 24px rgba(2, 132, 199, 0.1);
+    --ch-nav-bg:            #0ea5e9;
+    --bs-primary:           #0284c7;
+    --ch-accent:            #0284c7;
+    --ch-input-bg:          #ffffff;
+    --ch-input-border:      rgba(2, 132, 199, 0.2);
+    --ch-input-color:       #0c4a6e;
+    --ch-border:            rgba(2, 132, 199, 0.1);
+}
+
+/* 4. Aurora */
+[data-ch-theme="aurora"] {
+    --ch-body-bg:           #0f172a;
+    --ch-body-color:        #f8fafc;
+    --ch-body-secondary:    #cbd5e1;
+    --ch-card-bg:           linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.9));
+    --ch-card-border:       rgba(167, 139, 250, 0.2);
+    --ch-card-shadow:       0 8px 32px rgba(139, 92, 246, 0.15);
+    --ch-nav-bg:            #0f172a;
+    --bs-primary:           #8b5cf6;
+    --ch-accent:            #a855f7;
+    --ch-input-bg:          rgba(30, 41, 59, 0.6);
+    --ch-input-border:      rgba(167, 139, 250, 0.3);
+    --ch-input-color:       #ffffff;
+    --ch-border:            rgba(167, 139, 250, 0.15);
+}
+
+/* Base aurora background injection */
+body[data-ch-theme="aurora"] {
+    background-image: radial-gradient(circle at 15% 50%, rgba(139, 92, 246, 0.15), transparent 50%),
+                      radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.15), transparent 50%);
+    background-attachment: fixed;
+}
+
+/* 5. Glass */
+[data-ch-theme="glass"] {
+    --ch-body-bg:           url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(0,0,0,0.03)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="%23f8fafc"/><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+    --ch-body-color:        #334155;
+    --ch-body-secondary:    #64748b;
+    --ch-card-bg:           rgba(255, 255, 255, 0.6);
+    --ch-card-border:       rgba(255, 255, 255, 0.8);
+    --ch-card-shadow:       0 8px 32px rgba(0, 0, 0, 0.05);
+    --ch-nav-bg:            rgba(255, 255, 255, 0.7);
+    --bs-primary:           #475569;
+    --ch-accent:            #475569;
+    --ch-input-bg:          rgba(255, 255, 255, 0.5);
+    --ch-input-border:      rgba(255, 255, 255, 0.9);
+    --ch-input-color:       #334155;
+    --ch-border:            rgba(0, 0, 0, 0.05);
+}
+
+body[data-ch-theme="glass"] .card {
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+
+
+/* ── 2. BASE ELEMENTS ────────────────────────────────────────────────────────
+   Override Bootstrap's default body colours with our variables.
+*/
+body {
+    background:       var(--ch-body-bg)  !important;
+    color:            var(--ch-body-color) !important;
+    transition:       background-color var(--ch-transition),
+                      color            var(--ch-transition);
+}
+
+/* Headings & paragraphs inherit from body */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    color: var(--ch-body-color);
+}
+
+/* Muted text */
+.text-muted {
+    color: var(--ch-body-secondary) !important;
+}
+
+/* Horizontal rules */
+hr {
+    border-color: var(--ch-border);
+    opacity: 1;
+}
+
+
+/* ── 3. NAVBAR ───────────────────────────────────────────────────────────────*/
+.navbar {
+    background-color: var(--ch-nav-bg) !important;
+    border-bottom: 1px solid var(--ch-border-subtle);
+    transition: background-color var(--ch-transition);
+}
+
+/* Theme-toggle button */
+#theme-toggle {
+    transition: all var(--ch-transition);
+}
+
+
+/* ── 4. CARDS ────────────────────────────────────────────────────────────────*/
+.card {
+    background-color: var(--ch-card-bg)     !important;
+    border:           1px solid var(--ch-card-border) !important;
+    border-radius:    var(--ch-border-radius) !important;
+    box-shadow:       var(--ch-card-shadow);
+    transition:       background-color var(--ch-transition),
+                      border-color      var(--ch-transition),
+                      box-shadow        var(--ch-transition);
+}
+
+.card:hover {
+    box-shadow: var(--ch-card-shadow-hover);
+}
+
+.card-header {
+    background-color: var(--ch-border-subtle) !important;
+    border-bottom:    1px solid var(--ch-card-border) !important;
+    color:            var(--ch-body-color);
+}
+
+.card-body,
+.card-title,
+.card-text {
+    color: var(--ch-body-color);
+}
+
+/* ── Stat cards (dashboard summary) ─────────────────────────────────────────*/
+.stat-card-forms {
+    background-color: var(--ch-stat-forms-bg)  !important;
+    color:            var(--ch-stat-forms-color) !important;
+    border: none !important;
+    transition: background-color var(--ch-transition), color var(--ch-transition);
+}
+.stat-card-polls {
+    background-color: var(--ch-stat-polls-bg)  !important;
+    color:            var(--ch-stat-polls-color) !important;
+    border: none !important;
+    transition: background-color var(--ch-transition), color var(--ch-transition);
+}
+.stat-card-active-forms {
+    background-color: var(--ch-stat-active-forms-bg)   !important;
+    color:            var(--ch-stat-active-forms-color) !important;
+    border: none !important;
+    transition: background-color var(--ch-transition), color var(--ch-transition);
+}
+.stat-card-active-polls {
+    background-color: var(--ch-stat-active-polls-bg)   !important;
+    color:            var(--ch-stat-active-polls-color) !important;
+    border: none !important;
+    transition: background-color var(--ch-transition), color var(--ch-transition);
+}
+/* Force all text inside stat cards to use the card's own color variable.
+   Using the * selector ensures even h5 (card-title) and p (card-text)
+   cannot be overridden by the generic h1-h6 or .card-title rules above. */
+.stat-card-forms *,
+.stat-card-forms {
+    color: #ffffff !important;
+}
+.stat-card-polls *,
+.stat-card-polls {
+    color: #ffffff !important;
+}
+.stat-card-active-forms *,
+.stat-card-active-forms {
+    color: #ffffff !important;
+}
+.stat-card-active-polls *,
+.stat-card-active-polls {
+    color: #ffffff !important;
+}
+
+/* Dark mode: restore the premium muted tones for each card */
+[data-bs-theme="dark"] .stat-card-forms,
+[data-bs-theme="dark"] .stat-card-forms * {
+    color: var(--ch-stat-forms-color) !important;
+}
+[data-bs-theme="dark"] .stat-card-polls,
+[data-bs-theme="dark"] .stat-card-polls * {
+    color: var(--ch-stat-polls-color) !important;
+}
+[data-bs-theme="dark"] .stat-card-active-forms,
+[data-bs-theme="dark"] .stat-card-active-forms * {
+    color: var(--ch-stat-active-forms-color) !important;
+}
+[data-bs-theme="dark"] .stat-card-active-polls,
+[data-bs-theme="dark"] .stat-card-active-polls * {
+    color: var(--ch-stat-active-polls-color) !important;
+}
+
+
+/* ── 5. TABLES ───────────────────────────────────────────────────────────────*/
+.table {
+    --bs-table-bg:           var(--ch-table-bg);
+    --bs-table-striped-bg:   var(--ch-table-stripe);
+    --bs-table-hover-bg:     var(--ch-table-hover);
+    --bs-table-border-color: var(--ch-table-border);
+    --bs-table-color:        var(--ch-body-color);
+    color: var(--ch-body-color);
+    border-color: var(--ch-table-border);
+}
+
+.table thead.table-dark th,
+.table thead th {
+    background-color: var(--ch-thead-bg)    !important;
+    color:            var(--ch-thead-color) !important;
+    border-color:     var(--ch-thead-bg)    !important;
+}
+
+.table tbody tr td {
+    background-color: var(--ch-table-bg);
+    color:            var(--ch-body-color);
+    border-color:     var(--ch-table-border);
+    vertical-align:   middle;
+}
+
+.table-hover tbody tr:hover td {
+    background-color: var(--ch-table-hover) !important;
+}
+
+.table-responsive {
+    border-radius: var(--ch-border-radius);
+    overflow: hidden;
+}
+
+
+/* ── 6. FORMS & INPUTS ───────────────────────────────────────────────────────*/
+.form-control,
+.form-select {
+    background-color: var(--ch-input-bg)     !important;
+    color:            var(--ch-input-color)  !important;
+    border-color:     var(--ch-input-border) !important;
+    transition: background-color var(--ch-transition),
+                border-color     var(--ch-transition),
+                color            var(--ch-transition);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--ch-input-focus-bg) !important;
+    color:            var(--ch-input-color)    !important;
+    border-color:     #0d6efd                  !important;
+    box-shadow:       0 0 0 0.2rem rgba(13, 110, 253, 0.2) !important;
+}
+
+.form-control::placeholder {
+    color: var(--ch-input-placeholder) !important;
+    opacity: 1;
+}
+
+.form-text {
+    color: var(--ch-body-secondary) !important;
+}
+
+.form-label {
+    color: var(--ch-body-color);
+}
+
+.form-check-label {
+    color: var(--ch-body-color);
+}
+
+/* Input group */
+.input-group-text {
+    background-color: var(--ch-border-subtle) !important;
+    color:            var(--ch-body-color)    !important;
+    border-color:     var(--ch-input-border)  !important;
+}
+
+
+/* ── 7. MODALS ───────────────────────────────────────────────────────────────*/
+.modal-content {
+    background-color: var(--ch-card-bg)   !important;
+    border:           1px solid var(--ch-card-border) !important;
+    color:            var(--ch-body-color) !important;
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--ch-border) !important;
+}
+
+.modal-title {
+    color: var(--ch-body-color);
+}
+
+/* Bootstrap btn-close adapts automatically in dark mode; this keeps it visible */
+.btn-close {
+    filter: var(--bs-btn-close-white-filter, none);
+}
+[data-bs-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+
+/* ── 8. ALERTS ───────────────────────────────────────────────────────────────*/
+/* Bootstrap alert colours already respect data-bs-theme; just ensure text
+   doesn't get overridden by our body colour rule. */
+.alert {
+    color: inherit;
+}
+
+
+/* ── 9. BADGES ───────────────────────────────────────────────────────────────*/
+/* Bootstrap badges already inherit theme colours; nothing extra needed. */
+
+
+/* ── 10. BORDERS & DIVIDERS ──────────────────────────────────────────────────*/
+.border,
+.border-bottom,
+.border-top,
+.border-start,
+.border-end {
+    border-color: var(--ch-border) !important;
+}
+
+.border-bottom {
+    border-color: var(--ch-border) !important;
+}
+
+
+/* ── 11. STICKY / SIDEBAR ────────────────────────────────────────────────────*/
+.sticky-top {
+    background-color: var(--ch-card-bg);
+}
+
+
+/* ── 12. CODE / PRE ──────────────────────────────────────────────────────────*/
+pre, code {
+    background-color: var(--ch-pre-bg) !important;
+    color:            var(--ch-body-color);
+    border-radius:    0.375rem;
+    padding:          0.2em 0.4em;
+}
+
+
+/* ── 13. PROGRESS BARS ───────────────────────────────────────────────────────*/
+.progress {
+    background-color: var(--ch-border-subtle) !important;
+}
+
+
+/* ── 14. LIST GROUPS ─────────────────────────────────────────────────────────*/
+.list-group-item {
+    background-color: var(--ch-card-bg)   !important;
+    color:            var(--ch-body-color) !important;
+    border-color:     var(--ch-border)    !important;
+}
+
+
+/* ── 15. DROPDOWN MENUS ──────────────────────────────────────────────────────*/
+.dropdown-menu {
+    background-color: var(--ch-card-bg)   !important;
+    border:           1px solid var(--ch-card-border) !important;
+}
+
+.dropdown-item {
+    color: var(--ch-body-color) !important;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--ch-table-hover) !important;
+}
+
+
+/* ── 16. OUTLINE BUTTONS — dark-mode legibility fix ─────────────────────────
+   Bootstrap outline buttons have coloured borders + transparent bg by default.
+   In dark mode this can make them hard to see. We ensure the text stays
+   visible against the dark card background.
+*/
+[data-bs-theme="dark"] .btn-outline-primary   { color: #93c5fd !important; border-color: #93c5fd !important; }
+[data-bs-theme="dark"] .btn-outline-primary:hover { background-color: #1a3a6b !important; color: #bfdbfe !important; }
+
+[data-bs-theme="dark"] .btn-outline-secondary { color: #94a3b8 !important; border-color: #475569 !important; }
+[data-bs-theme="dark"] .btn-outline-secondary:hover { background-color: #334155 !important; }
+
+[data-bs-theme="dark"] .btn-outline-success   { color: #86efac !important; border-color: #86efac !important; }
+[data-bs-theme="dark"] .btn-outline-success:hover { background-color: #14532d !important; }
+
+[data-bs-theme="dark"] .btn-outline-info      { color: #67e8f9 !important; border-color: #67e8f9 !important; }
+[data-bs-theme="dark"] .btn-outline-info:hover { background-color: #164e63 !important; }
+
+[data-bs-theme="dark"] .btn-outline-warning   { color: #fde68a !important; border-color: #fde68a !important; }
+[data-bs-theme="dark"] .btn-outline-warning:hover { background-color: #713f12 !important; }
+
+[data-bs-theme="dark"] .btn-outline-danger    { color: #fca5a5 !important; border-color: #fca5a5 !important; }
+[data-bs-theme="dark"] .btn-outline-danger:hover { background-color: #7f1d1d !important; }
+
+[data-bs-theme="dark"] .btn-outline-dark      { color: #94a3b8 !important; border-color: #475569 !important; }
+[data-bs-theme="dark"] .btn-outline-dark:hover { background-color: #334155 !important; }
+
+
+/* ── 17. PAGE-FLASH PREVENTION ───────────────────────────────────────────────
+   Hide the html element until the JS inline-script in <head> has applied the
+   theme attribute. We use a CSS animation trick — the page is invisible for
+   1 frame max so there is zero visible flash.
+   The inline script in <head> adds .theme-ready to <html> immediately.
+*/
+html:not(.theme-ready) {
+    visibility: hidden;
+}
+
+
+/* ── 18. SMOOTH GLOBAL TRANSITIONS ──────────────────────────────────────────*/
+*,
+*::before,
+*::after {
+    transition:
+        background-color var(--ch-transition),
+        border-color     var(--ch-transition),
+        color            var(--ch-transition),
+        box-shadow       var(--ch-transition);
+}
+
+/* Exempt things that should never animate (images, icons, etc.) */
+img,
+svg,
+video,
+canvas,
+.bi,
+.btn,            /* buttons have their own transition below */
+[class*="spinner"] {
+    transition: none !important;
+}
+
+.btn {
+    transition:
+        color            0.15s ease-in-out,
+        background-color 0.15s ease-in-out,
+        border-color     0.15s ease-in-out,
+        box-shadow       0.15s ease-in-out;
+}
+
+
+/* =============================================================================
+   CreatorHub — Design System Extension
+   Typography · Navbar · Landing Page · Animations · Feature Cards
+   ============================================================================= */
+
+/* ── TYPOGRAPHY SYSTEM ───────────────────────────────────────────────────────
+   Import Inter — a premium neutral SaaS typeface.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+:root {
+    --ch-font:          'Inter', system-ui, -apple-system, sans-serif;
+    --ch-font-mono:     'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+
+    /* Hero gradient — adapts per theme via overrides below */
+    --ch-hero-bg-from:  #eef2ff;
+    --ch-hero-bg-to:    #f0f4ff;
+    --ch-hero-dot:      rgba(99, 102, 241, 0.12);
+    --ch-hero-grain:    rgba(99, 102, 241, 0.04);
+
+    --ch-accent:        #0d6efd;   /* CreatorHub Blue */
+    --ch-accent-hover:  #0b5ed7;
+    --ch-accent-light:  rgba(13, 110, 253, 0.12);
+    --ch-accent-glow:   0 0 32px rgba(13, 110, 253, 0.3);
+
+    --ch-gradient-text: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+    --ch-gradient-btn:  linear-gradient(135deg, #0d6efd, #0b5ed7);
+}
+
+[data-bs-theme="dark"] {
+    --ch-hero-bg-from:  #0a0d1a;
+    --ch-hero-bg-to:    #0d1025;
+    --ch-hero-dot:      rgba(13, 110, 253, 0.18);
+    --ch-hero-grain:    rgba(13, 110, 253, 0.06);
+    --ch-accent-light:  rgba(13, 110, 253, 0.18);
+}
+
+body {
+    font-family: var(--ch-font) !important;
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+
+/* ── PREMIUM NAVBAR ──────────────────────────────────────────────────────────*/
+.ch-navbar {
+    background-color: var(--ch-nav-bg) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.75rem 0;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ch-navbar.scrolled {
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Brand */
+.ch-navbar .navbar-brand {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.ch-navbar .navbar-brand .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ch-accent);
+    display: inline-block;
+    box-shadow: 0 0 8px rgba(99, 102, 241, 0.8);
+}
+
+/* Nav links */
+.ch-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.75) !important;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.45rem 0.75rem !important;
+    border-radius: 0.5rem;
+    transition: color 0.15s ease, background-color 0.15s ease !important;
+    letter-spacing: 0.01em;
+}
+
+.ch-navbar .nav-link:hover {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.ch-navbar .nav-link.active {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Theme toggle button */
+.ch-theme-btn {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    color: #ffffff !important;
+    border-radius: 0.5rem !important;
+    font-size: 0.8rem !important;
+    font-weight: 500 !important;
+    padding: 0.35rem 0.8rem !important;
+    transition: all 0.2s ease !important;
+    white-space: nowrap;
+}
+
+.ch-theme-btn:hover {
+    background: rgba(255, 255, 255, 0.18) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    transform: translateY(-1px);
+}
+
+
+/* ── LANDING — HERO SECTION ──────────────────────────────────────────────────*/
+.ch-hero {
+    min-height: calc(100vh - 68px);
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(160deg, var(--ch-hero-bg-from) 0%, var(--ch-hero-bg-to) 100%);
+    padding: 5rem 0;
+}
+
+/* Particle / Topography canvas sits behind all content */
+#hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* All hero content floats above canvas */
+.ch-hero .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Gradient text for the main headline */
+.ch-gradient-text {
+    background: var(--ch-gradient-text);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Hero heading */
+.ch-hero-headline {
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ch-body-color);
+    min-height: 1.2em; /* prevents layout shift during typewriter */
+}
+
+.ch-hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    font-weight: 400;
+    color: var(--ch-body-secondary);
+    line-height: 1.65;
+    max-width: 540px;
+}
+
+/* Pill badge above headline */
+.ch-hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--ch-accent-light);
+    color: var(--ch-accent);
+    border: 1px solid rgba(99, 102, 241, 0.25);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+/* Primary CTA button */
+.ch-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--ch-gradient-btn);
+    color: #ffffff !important;
+    border: none;
+    border-radius: 0.65rem;
+    padding: 0.8rem 1.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+    transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    cursor: pointer;
+}
+
+.ch-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.55) !important;
+    color: #ffffff !important;
+}
+
+.ch-btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Secondary CTA button */
+.ch-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: transparent;
+    color: var(--ch-body-color) !important;
+    border: 1.5px solid var(--ch-border);
+    border-radius: 0.65rem;
+    padding: 0.8rem 1.75rem;
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease !important;
+}
+
+.ch-btn-secondary:hover {
+    border-color: var(--ch-accent);
+    background: var(--ch-accent-light) !important;
+    color: var(--ch-accent) !important;
+    transform: translateY(-2px);
+}
+
+/* Social proof bar */
+.ch-proof-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+}
+
+.ch-proof-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--ch-body-secondary);
+    font-weight: 500;
+}
+
+.ch-proof-item i {
+    color: var(--ch-accent);
+    font-size: 0.9rem;
+}
+
+/* Hero visual / mockup card */
+.ch-hero-mockup {
+    background: var(--ch-card-bg);
+    border: 1px solid var(--ch-card-border);
+    border-radius: 1rem;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0,0,0,0.04);
+    overflow: hidden;
+    transform: perspective(1200px) rotateY(-6deg) rotateX(3deg);
+    transition: transform 0.6s ease, box-shadow 0.6s ease;
+}
+
+.ch-hero-mockup:hover {
+    transform: perspective(1200px) rotateY(-2deg) rotateX(1deg) translateY(-4px);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.18);
+}
+
+.ch-mockup-bar {
+    background: var(--ch-border-subtle);
+    padding: 0.65rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-bottom: 1px solid var(--ch-card-border);
+}
+
+.ch-mockup-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.ch-mockup-body {
+    padding: 1.25rem;
+}
+
+.ch-mockup-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.ch-mockup-stat {
+    flex: 1;
+    background: var(--ch-accent-light);
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.75rem;
+}
+
+.ch-mockup-stat-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--ch-body-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.ch-mockup-stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ch-accent);
+    line-height: 1.2;
+}
+
+.ch-mockup-input {
+    background: var(--ch-input-bg);
+    border: 1px solid var(--ch-input-border);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.75rem;
+    color: var(--ch-body-color);
+    margin-bottom: 0.5rem;
+}
+
+.ch-mockup-btn {
+    background: var(--ch-gradient-btn);
+    border-radius: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #fff;
+    display: inline-block;
+}
+
+
+/* ── FEATURES SECTION ────────────────────────────────────────────────────────*/
+.ch-features {
+    padding: 6rem 0;
+}
+
+.ch-section-label {
+    display: inline-block;
+    background: var(--ch-accent-light);
+    color: var(--ch-accent);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+}
+
+.ch-section-title {
+    font-size: clamp(1.75rem, 4vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--ch-body-color);
+}
+
+.ch-feature-card {
+    background: var(--ch-card-bg);
+    border: 1px solid var(--ch-card-border);
+    border-radius: 1rem;
+    padding: 2rem;
+    height: 100%;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+    cursor: default;
+}
+
+.ch-feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.1);
+    border-color: var(--ch-accent);
+}
+
+[data-bs-theme="dark"] .ch-feature-card:hover {
+    box-shadow: 0 16px 48px rgba(99, 102, 241, 0.12);
+}
+
+.ch-feature-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    background: var(--ch-accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    color: var(--ch-accent);
+    margin-bottom: 1.1rem;
+    flex-shrink: 0;
+}
+
+.ch-feature-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ch-body-color);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+}
+
+.ch-feature-desc {
+    font-size: 0.9rem;
+    color: var(--ch-body-secondary);
+    line-height: 1.65;
+    margin: 0;
+}
+
+
+/* ── HOW IT WORKS SECTION ────────────────────────────────────────────────────*/
+.ch-steps {
+    padding: 5rem 0;
+    background: var(--ch-border-subtle);
+}
+
+[data-bs-theme="dark"] .ch-steps {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.ch-step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--ch-gradient-btn);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+
+/* ── CTA SECTION ─────────────────────────────────────────────────────────────*/
+.ch-cta {
+    padding: 6rem 0;
+    text-align: center;
+}
+
+.ch-cta-box {
+    background: linear-gradient(135deg, var(--ch-accent) 0%, #0dcaf0 100%);
+    border-radius: 1.5rem;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.ch-cta-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    pointer-events: none;
+}
+
+.ch-cta-box * {
+    color: #ffffff !important;
+    position: relative;
+    z-index: 1;
+}
+
+
+/* ── ENTRANCE ANIMATIONS ─────────────────────────────────────────────────────*/
+@keyframes ch-fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ch-fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes ch-scaleIn {
+    from { opacity: 0; transform: scale(0.96); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+/* Apply to hero children — staggered via animation-delay */
+.ch-anim-1  { opacity: 0; animation: ch-fadeUp 0.6s ease 0.05s forwards; }
+.ch-anim-2  { opacity: 0; animation: ch-fadeUp 0.6s ease 0.15s forwards; }
+.ch-anim-3  { opacity: 0; animation: ch-fadeUp 0.6s ease 0.25s forwards; }
+.ch-anim-4  { opacity: 0; animation: ch-fadeUp 0.6s ease 0.35s forwards; }
+.ch-anim-5  { opacity: 0; animation: ch-fadeUp 0.6s ease 0.45s forwards; }
+.ch-anim-6  { opacity: 0; animation: ch-scaleIn 0.8s ease 0.3s forwards; }
+
+/* Scroll-reveal for sections below hero */
+.ch-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 0.65s ease, transform 0.65s ease !important;
+}
+
+.ch-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Typewriter cursor */
+.ch-cursor {
+    display: inline-block;
+    width: 3px;
+    height: 0.85em;
+    background: var(--ch-accent);
+    border-radius: 2px;
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: ch-blink 0.9s step-end infinite;
+}
+
+@keyframes ch-blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+}
+
+
+/* ── FOOTER ──────────────────────────────────────────────────────────────────*/
+.ch-footer {
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--ch-border);
+}
+
+.ch-footer p {
+    font-size: 0.85rem;
+    color: var(--ch-body-secondary);
+    margin: 0;
+}
+
+
+/* ── HERO OVERRIDE — remove default container top margin on landing ──────────*/
+body.ch-landing .container.mt-4 {
+    margin-top: 0 !important;
+    padding: 0;
+    max-width: 100%;
+}

@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+
+{% block title %}CreatorHub — Build & Share Beautiful Forms and Polls{% endblock %}
+{% block meta_desc %}Create, manage, share, and analyse interactive forms, surveys, and polls — all from one powerful dashboard.{% endblock %}
+
+{% block body_class %}ch-landing{% endblock %}
+
+{# Remove default footer so we render our own below the CTA section #}
+{% block footer %}{% endblock %}
+
+{% block content %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Landing page removes the default container wrapper that adds extra margin */
+    body.ch-landing > .container.mt-4 { display: none; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     LANDING PAGE — Full HTML rendered outside base container
+     ════════════════════════════════════════════════════════════════════════ -->
+<div id="ch-landing-root">
+
+<!-- ── HERO ─────────────────────────────────────────────────────────────────-->
+<section class="ch-hero" id="hero">
+    <canvas id="hero-canvas" aria-hidden="true"></canvas>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 text-center" style="max-width: 860px; position: relative; z-index: 1;">
+                
+                <!-- Pill -->
+                <div class="ch-anim-1 mb-4">
+                    <span class="ch-hero-pill">
+                        <i class="bi bi-stars"></i> Now with Live Poll Results
+                    </span>
+                </div>
+
+                <!-- Headline with typewriter -->
+                <h1 class="ch-hero-headline ch-anim-2 mb-0" id="hero-headline" aria-live="polite" style="min-height: 1.2em;">
+                    Welcome to CreatorHub
+                </h1>
+
+                <!-- Subheadline -->
+                <p class="ch-hero-sub ch-anim-3 mx-auto mt-4 mb-5">
+                    Create, manage, share, and analyze interactive forms, surveys,
+                    questionnaires, and online polls from one dashboard.
+                </p>
+
+                <!-- CTA Buttons -->
+                <div class="d-flex flex-wrap justify-content-center gap-3 ch-anim-4">
+                    {% if not current_user.is_authenticated %}
+                        <a href="{{ url_for('auth.register') }}" class="ch-btn-primary">
+                            Start for Free <i class="bi bi-arrow-right"></i>
+                        </a>
+                        <a href="{{ url_for('auth.login') }}" class="ch-btn-secondary">
+                            Sign In <i class="bi bi-box-arrow-in-right"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('dashboard.index') }}" class="ch-btn-primary">
+                            Open Dashboard <i class="bi bi-speedometer2"></i>
+                        </a>
+                        <a href="{{ url_for('dashboard.create', form_type='standard') }}" class="ch-btn-secondary">
+                            <i class="bi bi-plus-lg"></i> New Form
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- Social proof -->
+                <div class="ch-proof-bar justify-content-center ch-anim-5 mt-5">
+                    <div class="ch-proof-item">
+                        <i class="bi bi-shield-check-fill"></i> No credit card required
+                    </div>
+                    <div class="ch-proof-item">
+                        <i class="bi bi-lock-fill"></i> Anonymous responses
+                    </div>
+                    <div class="ch-proof-item">
+                        <i class="bi bi-qr-code"></i> QR sharing built-in
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── FEATURES ──────────────────────────────────────────────────────────────-->
+<section class="ch-features" id="features">
+    <div class="container">
+        <div class="text-center mb-5 ch-reveal">
+            <span class="ch-section-label">Features</span>
+            <h2 class="ch-section-title">Everything you need, nothing you don't</h2>
+            <p class="mt-3 mx-auto" style="max-width:520px; color:var(--ch-body-secondary); font-size:1.05rem; line-height:1.65;">
+                A focused, powerful toolkit that gets out of your way so you can focus on what matters — collecting real insights.
+            </p>
+        </div>
+
+        <div class="row g-4 ch-reveal">
+            <div class="col-md-6 col-lg-4">
+                <div class="ch-feature-card">
+                    <div class="ch-feature-icon"><i class="bi bi-pencil-square"></i></div>
+                    <h3 class="ch-feature-title">Drag-and-Drop Builder</h3>
+                    <p class="ch-feature-desc">Build forms with short text, paragraphs, multiple choice, checkboxes, dropdowns, star ratings, date pickers, and more. No code required.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ch-feature-card">
+                    <div class="ch-feature-icon"><i class="bi bi-bar-chart-line"></i></div>
+                    <h3 class="ch-feature-title">Live Poll Results</h3>
+                    <p class="ch-feature-desc">After voting, respondents immediately see real-time results visualised with interactive charts — perfect for meetings and events.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ch-feature-card">
+                    <div class="ch-feature-icon"><i class="bi bi-qr-code-scan"></i></div>
+                    <h3 class="ch-feature-title">One-Click Sharing</h3>
+                    <p class="ch-feature-desc">Every published form gets a unique shareable link and a downloadable QR code — ready to embed in presentations, posters, or emails.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ch-feature-card">
+                    <div class="ch-feature-icon"><i class="bi bi-graph-up-arrow"></i></div>
+                    <h3 class="ch-feature-title">Real Analytics</h3>
+                    <p class="ch-feature-desc">Visual response timelines, per-question breakdowns, and CSV export give you the full picture of how your audience responded.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ch-feature-card">
+                    <div class="ch-feature-icon"><i class="bi bi-shield-lock"></i></div>
+                    <h3 class="ch-feature-title">Passwords &amp; Deadlines</h3>
+                    <p class="ch-feature-desc">Protect forms with a password, restrict access to logged-in users, or automatically close them after a set deadline.</p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-4">
+                <div class="ch-feature-card">
+                    <div class="ch-feature-icon"><i class="bi bi-moon-stars"></i></div>
+                    <h3 class="ch-feature-title">Dark Mode Everywhere</h3>
+                    <p class="ch-feature-desc">A fully implemented, preference-persistent dark mode that adapts every component — not just the background — for a premium experience.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── HOW IT WORKS ──────────────────────────────────────────────────────────-->
+<section class="ch-steps" id="how-it-works">
+    <div class="container">
+        <div class="text-center mb-5 ch-reveal">
+            <span class="ch-section-label">How it works</span>
+            <h2 class="ch-section-title">Live in three steps</h2>
+        </div>
+        <div class="row g-4 justify-content-center ch-reveal">
+            <div class="col-md-4 text-center">
+                <div class="ch-step-number mx-auto">1</div>
+                <h4 style="font-weight:700; letter-spacing:-0.02em; color:var(--ch-body-color);">Build</h4>
+                <p style="color:var(--ch-body-secondary); font-size:0.95rem;">Use the visual builder to craft your form or poll. Add and reorder questions with any of 9 field types.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="ch-step-number mx-auto">2</div>
+                <h4 style="font-weight:700; letter-spacing:-0.02em; color:var(--ch-body-color);">Share</h4>
+                <p style="color:var(--ch-body-secondary); font-size:0.95rem;">Hit Publish. Copy the shareable link or download the QR code. Reach anyone, anywhere, on any device.</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="ch-step-number mx-auto">3</div>
+                <h4 style="font-weight:700; letter-spacing:-0.02em; color:var(--ch-body-color);">Analyse</h4>
+                <p style="color:var(--ch-body-secondary); font-size:0.95rem;">Watch responses come in. Explore charts, breakdowns, and export to CSV — all from your dashboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ── FINAL CTA ─────────────────────────────────────────────────────────────-->
+<section class="ch-cta" id="cta">
+    <div class="container">
+        <div class="ch-cta-box ch-reveal">
+            <h2 style="font-size:clamp(1.75rem,4vw,2.75rem); font-weight:800; letter-spacing:-0.03em; margin-bottom:1rem;">
+                Ready to start collecting?
+            </h2>
+            <p style="font-size:1.1rem; opacity:0.88; max-width:480px; margin:0 auto 2.5rem; line-height:1.65;">
+                Join CreatorHub for free. No credit card required, no limits on forms.
+            </p>
+            {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.register') }}"
+               style="display:inline-flex; align-items:center; gap:0.5rem;
+                      background:#ffffff; color:var(--ch-accent) !important;
+                      border-radius:0.65rem; padding:0.85rem 2rem;
+                      font-size:1rem; font-weight:700; text-decoration:none;
+                      box-shadow:0 4px 20px rgba(0,0,0,0.15);
+                      transition: transform 0.2s ease, box-shadow 0.2s ease;">
+                Create Your Free Account <i class="bi bi-arrow-right"></i>
+            </a>
+            {% else %}
+            <a href="{{ url_for('dashboard.index') }}"
+               style="display:inline-flex; align-items:center; gap:0.5rem;
+                      background:#ffffff; color:var(--ch-accent) !important;
+                      border-radius:0.65rem; padding:0.85rem 2rem;
+                      font-size:1rem; font-weight:700; text-decoration:none;
+                      box-shadow:0 4px 20px rgba(0,0,0,0.15);">
+                Go to Dashboard <i class="bi bi-speedometer2"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+
+<!-- ── FOOTER ─────────────────────────────────────────────────────────────────-->
+<footer class="ch-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <p>
+            <span style="font-weight:800; color:var(--ch-accent);">CreatorHub</span>
+            &nbsp;&mdash;&nbsp; Build and share forms, surveys &amp; polls.
+        </p>
+        <p>&copy; 2025 CreatorHub. All rights reserved.</p>
+    </div>
+</footer>
+
+</div><!-- #ch-landing-root -->
+
+
+<!-- ══════════════════════════════════════════════════════════════════════════
+     JAVASCRIPT — Particle Canvas + Typewriter + Scroll Reveal
+     ════════════════════════════════════════════════════════════════════════ -->
+<script>
+/* ── 1. TOPOGRAPHY CANVAS — Wavy wireframe grid ─────────────────────────── */
+(function () {
+    var canvas = document.getElementById('hero-canvas');
+    var ctx = canvas.getContext('2d');
+    var hero = document.getElementById('hero');
+    if (!canvas || !ctx || !hero) return;
+
+    var width, height;
+    function resize() {
+        width = canvas.width = canvas.offsetWidth;
+        height = canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', resize, { passive: true });
+    resize();
+
+    var mouse = { x: -1000, y: -1000 };
+    hero.addEventListener('mousemove', function(e) {
+        var rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+    }, { passive: true });
+    hero.addEventListener('mouseleave', function() {
+        mouse.x = -1000;
+        mouse.y = -1000;
+    });
+
+    var time = 0;
+    var RAF;
+    
+    function draw() {
+        ctx.clearRect(0, 0, width, height);
+        time += 0.015;
+        
+        var lines = 22;          // Number of horizontal lines
+        var points = 60;         // Number of segments per line
+        var spacingY = height / (lines + 1);
+        var spacingX = width / points;
+        
+        ctx.lineWidth = 1.2;
+        
+        for (var j = 0; j < lines; j++) {
+            ctx.beginPath();
+            var baseY = spacingY * (j + 1);
+            
+            // Lines closer to the bottom are brighter/denser
+            var depth = (j / lines); 
+            var opacity = 0.05 + Math.pow(depth, 1.5) * 0.25; 
+            
+            for (var i = 0; i <= points; i++) {
+                var x = i * spacingX;
+                
+                // Natural undulating wave mixing three sine frequencies
+                var noise1 = Math.sin(x * 0.003 + time + j * 0.15);
+                var noise2 = Math.cos(x * 0.007 - time * 0.8 + j * 0.08);
+                var noise3 = Math.sin(x * 0.015 + time * 0.4);
+                
+                var waveHeight = (noise1 + noise2 + noise3) * (15 + j * 1.2);
+                var y = baseY + waveHeight;
+                
+                // Mouse interaction - waves push UP when hovered
+                var dx = x - mouse.x;
+                var dy = baseY - mouse.y; // Use base Y to avoid jitter
+                var dist = Math.sqrt(dx * dx + dy * dy);
+                var maxDist = 280;
+                
+                if (dist < maxDist) {
+                    var influence = (maxDist - dist) / maxDist;
+                    influence = influence * influence * (3 - 2 * influence); // smoothstep
+                    y -= influence * 65; 
+                }
+                
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            
+            // Gradient for soft fading edges
+            var grad = ctx.createLinearGradient(0, 0, width, 0);
+            grad.addColorStop(0, 'rgba(13, 110, 253, 0)');
+            if (j % 4 === 0) { // Every 4th line is subtly cyan for depth
+                grad.addColorStop(0.5, 'rgba(13, 202, 240, ' + opacity + ')');
+            } else {
+                grad.addColorStop(0.5, 'rgba(13, 110, 253, ' + opacity + ')');
+            }
+            grad.addColorStop(1, 'rgba(13, 110, 253, 0)');
+            
+            ctx.strokeStyle = grad;
+            ctx.stroke();
+        }
+        
+        RAF = requestAnimationFrame(draw);
+    }
+    
+    draw();
+    
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) cancelAnimationFrame(RAF);
+        else draw();
+    });
+}());
+
+/* ── 2. TYPEWRITER HEADLINE ─────────────────────────────────────────────── */
+(function () {
+    var el = document.getElementById('hero-headline');
+    if (!el) return;
+
+    var sentences = [
+        "Welcome to CreatorHub",
+        "Build Forms. Collect Insights.",
+        "Let's make your work easier."
+    ];
+    
+    var cursor = document.createElement('span');
+    cursor.className = 'ch-cursor';
+    el.innerHTML = '';
+    el.appendChild(cursor);
+    
+    var sentenceIdx = 0;
+    var charIdx = 0;
+    var isDeleting = false;
+    
+    function type() {
+        var currentSentence = sentences[sentenceIdx];
+        
+        if (isDeleting) {
+            charIdx--;
+        } else {
+            charIdx++;
+        }
+        
+        var displayText = currentSentence.substring(0, charIdx);
+        el.innerHTML = displayText;
+        el.appendChild(cursor);
+        
+        var typingSpeed = isDeleting ? 25 : 55;
+        typingSpeed += (Math.random() - 0.5) * 15; // Smooth variance
+        
+        if (!isDeleting && charIdx === currentSentence.length) {
+            if (sentenceIdx === sentences.length - 1) {
+                setTimeout(function() { cursor.remove(); }, 1500);
+                return;
+            }
+            typingSpeed = 1600; // Pause before erasing
+            isDeleting = true;
+        } else if (isDeleting && charIdx === 0) {
+            isDeleting = false;
+            sentenceIdx++;
+            typingSpeed = 400; // Pause before typing next
+        }
+        
+        setTimeout(type, typingSpeed);
+    }
+    
+    setTimeout(type, 800);
+}());
+/* ── 3. SCROLL REVEAL ───────────────────────────────────────────────────── */
+(function () {
+    var els = document.querySelectorAll('.ch-reveal');
+    if (!els.length) return;
+
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            if (e.isIntersecting) {
+                e.target.classList.add('visible');
+                io.unobserve(e.target);
+            }
+        });
+    }, { threshold: 0.12 });
+
+    els.forEach(function (el) { io.observe(el); });
+}());
+</script>
+{% endblock %}
